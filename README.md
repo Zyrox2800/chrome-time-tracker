@@ -65,4 +65,4 @@ The **Chrome Time Tracker** is a lightweight, real-time Chrome extension that mo
 ---
 
 ## License
-MIT License
+Made by Zyrox2800

@@ -28,7 +28,7 @@
                 <button class="icon-btn" id="themeToggle" title="Toggle theme">
                     <i class="fas fa-moon"></i>
                 </button>
-                <button class="icon-btn" id="loginBtn" title="Login">
+                <button class="icon-btn" id="loginBtn" title="Account features are not available" disabled>
                     <i class="fas fa-sign-in-alt"></i>
                 </button>
             </div>
@@ -45,7 +45,7 @@
             </div>
             <div class="stat-item">
                 <div class="stat-label">
-                    <i class="fas fa-clock"></i> Today
+                    <i class="fas fa-clock"></i> Total
                 </div>
                 <div class="stat-value" id="todayTime">0:00</div>
                 <div class="stat-detail">Active</div>
@@ -118,7 +118,7 @@
                         </div>
                         <div class="score-details">
                             <div class="score-detail">
-                                <span class="label">Today</span>
+                                <span class="label">Overall</span>
                                 <span class="value" id="todayScore">0%</span>
                             </div>
                             <div class="score-detail">
@@ -127,7 +127,7 @@
                             </div>
                             <div class="score-detail">
                                 <span class="label">Trend</span>
-                                <span class="value positive">↑ 5%</span>
+                                <span class="value">—</span>
                             </div>
                         </div>
                     </div>
@@ -407,9 +407,9 @@
                     </div>
                     <div class="insights-controls">
                         <button class="action-btn" id="exportReport">
-                            <i class="fas fa-file-pdf"></i> Export Report
+                            <i class="fas fa-download"></i> Export Data
                         </button>
-                        <button class="action-btn" id="shareInsights">
+                        <button class="action-btn" id="shareInsights" disabled title="Not implemented">
                             <i class="fas fa-share-alt"></i> Share
                         </button>
                     </div>
@@ -460,7 +460,7 @@
             <button class="action-btn" id="pauseTracking">
                 <i class="fas fa-pause"></i> Pause Tracking
             </button>
-            <button class="action-btn" id="exportData" disabled>
+            <button class="action-btn" id="exportData">
                 <i class="fas fa-download"></i> Export Data
             </button>
             <button class="action-btn" id="refreshData">
@@ -567,25 +567,8 @@
                     <div class="export-option">
                         <i class="fas fa-file-pdf"></i>
                         <h4>PDF Report</h4>
-                        <p>Beautiful report with charts and insights</p>
-                        <button class="action-btn" id="exportPDF">Export PDF</button>
-                    </div>
-                </div>
-                <div class="export-settings">
-                    <h4><i class="fas fa-cog"></i> Export Settings</h4>
-                    <div class="settings-grid">
-                        <label class="checkbox-label">
-                            <input type="checkbox" checked> Include time tracking data
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" checked> Include goals and progress
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" checked> Include achievements
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox"> Include focus session data
-                        </label>
+                        <p>Not available in this version</p>
+                        <button class="action-btn" id="exportPDF" disabled title="Not implemented">Export PDF</button>
                     </div>
                 </div>
             </div>

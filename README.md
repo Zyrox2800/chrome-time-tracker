@@ -1,69 +1,36 @@
-# Chrome Time Tracker Extension
+# Time Tracker Pro
 
-## Overview
-The **Chrome Time Tracker** is a lightweight, real-time Chrome extension that monitors the time users spend on active browser tabs. It calculates cumulative time per website domain, updates in real-time, and stores data persistently. The extension features a clean card-based UI and actionable controls, providing a professional and user-friendly experience.
+A Manifest V3 Chrome extension for tracking active website time, viewing productivity categories, managing goals and exploring focus-session features.
 
----
+## Install
+1. Download the repository ZIP and extract it.
+2. Visit `chrome://extensions` in Chrome 120 or later.
+3. Enable Developer mode and select Load unpacked.
+4. Select the folder containing manifest.json.
+5. Pin the extension from Chrome's extensions menu.
 
-## Features
-- Tracks active tab time **in real-time**, updating every second.
-- Displays cumulative time per website in **hh:mm:ss** format.
-- **Card-based UI** with progress bars for visual representation of time usage.
-- **Reset button** to clear tracked data.
-- Persistent storage using `chrome.storage.local` — tracked data survives browser restarts.
-- Optional filtering to track only selected domains (e.g., productivity sites).
-- Fully responsive and modern design for enhanced UX.
+## Tracking
+- Tracks HTTP and HTTPS hostnames in the focused normal browser window.
+- Pauses for browser idle/locked state, unfocused windows and incognito tabs.
+- Uses Chrome alarms and persistent checkpoints rather than service-worker timers.
+- Uses exact hostname or subdomain matching for built-in productivity categories.
+- Keeps existing cumulative totals; old aggregated hostnames cannot be reconstructed.
+- Limits a checkpoint to 90 seconds to avoid counting long sleep gaps. Short timing errors remain possible.
+- Pause, reset and refresh communicate with the background worker.
 
----
+## Privacy and limitations
+Browsing totals, preferences, goals and achievements are stored in chrome.storage.local. No browsing history is uploaded by the tracker. Popup icon styles currently use a third-party CDN. Account/login controls are a prototype, not a working authentication service. The focus timer currently runs only while the popup remains open. Historical daily/weekly charts and configurable classifications are not implemented. Dashboard totals are cumulative, not a daily report.
 
-## Technical Details
+See [PRIVACY.md](PRIVACY.md).
 
-### Architecture
-- **background.js**: Tracks active tab changes, calculates elapsed time per domain, and updates storage.
-- **popup.html + popup.js**: Displays tracked times with live updates, reset button, and visual progress bars.
-- **style.css**: Modern card-based styling for improved user experience.
-- **manifest.json**: Defines extension metadata, permissions, and connections between background and popup scripts.
+## Development
+Run `node --test tests/tracking.test.mjs` with Node.js 20+. CI also checks JavaScript syntax. For manual testing, load the extension, switch tabs/windows, pause/resume, wait for idle, reopen the popup and reset data. Do not reset if you want to keep existing totals.
 
-### Permissions
-- `tabs`: Required to detect active tabs and read URLs.
-- `storage`: Required for persistent storage of tracked times.
+## Files
+- manifest.json: extension configuration
+- background.js: serialized tracking events and storage
+- tracking-core.mjs: pure tracking helpers
+- popup.html / popup.js / style.css: dashboard
+- tests/: regression tests
 
-### Key Features Implemented
-- Real-time tracking using `setInterval` and background script communication.
-- Persistent storage with Chrome Storage API.
-- User interface: card-based design, progress bars, and live updating timer.
-- Reset functionality with instant feedback.
-
----
-
-## Installation & Usage
-1. Clone or download the repository.
-2. Open **Chrome** and navigate to `chrome://extensions`.
-3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the project folder.
-5. Click the extension icon to view tracked times.
-6. Switch between tabs to record time automatically.
-7. Use the **Reset** button to clear data.
-
----
-
-## Future Improvements
-- Graphical charts for time analysis (e.g., Chart.js integration)
-- Notifications for excessive time on specific sites
-- Weekly/daily summaries and statistics
-- Custom domain selection for advanced tracking
-
----
-
-## Learning Outcomes
-- Gained expertise in **Chrome Extension APIs**.
-- Developed **real-time event handling** for active tabs.
-- Designed a **polished and responsive UI/UX**.
-- Implemented **persistent storage** for continuous user tracking.
-- Demonstrated clean **Git workflow and project documentation**.
-
----
-
-## License
-- MIT License
-- Made by Zyrox2800
+Made by Zyrox2800.

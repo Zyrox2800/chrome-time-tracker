@@ -204,7 +204,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Auto-save every 30 seconds
         setInterval(saveState, 30000);
         // Update UI every 5 seconds
-        setInterval(updateUI, 5000);
+        setInterval(() => refreshData(false), 5000);
+        refreshData(false);
     }
 
     async function loadState() {
@@ -224,9 +225,9 @@ document.addEventListener('DOMContentLoaded', function() {
             ], (result) => {
                 state.domainTimes = result.domainTimes || {};
                 state.goals = result.goals || getDefaultGoals();
-                state.achievements = result.achievements || ACHIEVEMENTS.map(a => ({ 
-                    ...a, 
-                    unlocked: false 
+                state.achievements = ACHIEVEMENTS.map(a => ({
+                    id:a.id, title:a.title, description:a.description, icon:a.icon, points:a.points,
+                    unlocked: !!(result.achievements || []).find(saved => saved.id === a.id && saved.unlocked)
                 }));
                 state.user = result.user || null;
                 state.isTrackingPaused = result.trackingPaused || false;
@@ -252,17 +253,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function saveState() {
         chrome.storage.local.set({
-            domainTimes: state.domainTimes,
             goals: state.goals,
             achievements: state.achievements,
             user: state.user,
-            trackingPaused: state.isTrackingPaused,
             theme: state.theme,
             focusSessions: state.focusSessions,
-            streak: state.streak,
-            nightSessions: state.nightSessions,
             completedGoals: state.completedGoals,
-            weekendTracking: state.weekendTracking
         });
     }
 
@@ -386,9 +382,9 @@ document.addEventListener('DOMContentLoaded', function() {
             el.textContent = totalPoints;
         });
         
-        // Update today score and best score
+        // Update lifetime score (no historical daily data available)
         document.getElementById('todayScore').textContent = `${score}%`;
-        document.getElementById('bestScore').textContent = `${Math.max(score, 85)}%`;
+        document.getElementById('bestScore').textContent = '—';
         
         // Update completed sessions
         document.getElementById('completedSessions').textContent = state.focusSessions;
@@ -475,8 +471,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     <i class="fas fa-${getDomainIcon(domain)}"></i>
                 </div>
                 <div class="site-info">
-                    <div class="site-domain" title="${domain}">
-                        ${domain.length > 25 ? domain.substring(0, 25) + '...' : domain}
+                    <div class="site-domain" title="${escapeHTML(domain)}">
+                        ${escapeHTML(domain.length > 25 ? domain.substring(0, 25) + '...' : domain)}
                     </div>
                     <div class="site-category">
                         <span class="badge badge-${productivityClass}">${getProductivityLabel(data.productivity)}</span>
@@ -540,9 +536,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
                 <div class="goal-content" style="flex: 1;">
                     <div class="goal-title" style="font-weight: 600; margin-bottom: 4px;">
-                        ${goal.title}
+                        ${escapeHTML(goal.title)}
                         <span class="goal-category" style="font-size: 11px; padding: 2px 8px; background: var(--bg-tertiary); border-radius: var(--radius-full); margin-left: 8px;">
-                            ${goal.category}
+                            ${escapeHTML(goal.category)}
                         </span>
                     </div>
                     <div class="goal-meta" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">
@@ -828,6 +824,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Helper Functions
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
     function getDomainIcon(domain) {
         const icons = {
             'github': 'code-branch',
@@ -929,10 +928,12 @@ document.addEventListener('DOMContentLoaded', function() {
         showModal('exportModal');
     }
 
-    function resetData() {
+    async function resetData() {
+        const response = await chrome.runtime.sendMessage({action:'reset'});
+        if (!response?.success) { showNotification('Reset failed','error'); return; }
         state.domainTimes = {};
         state.goals = getDefaultGoals();
-        state.achievements = ACHIEVEMENTS.map(a => ({ ...a, unlocked: false }));
+        state.achievements = ACHIEVEMENTS.map(({requirement,...a}) => ({ ...a, unlocked: false }));
         state.focusSessions = 0;
         state.streak = 0;
         state.nightSessions = 0;
@@ -945,23 +946,39 @@ document.addEventListener('DOMContentLoaded', function() {
         showNotification('All data has been reset successfully', 'success');
     }
 
-    function refreshData() {
-        chrome.runtime.sendMessage({ action: 'getData' }, (response) => {
-            if (response && response.domainTimes) {
-                state.domainTimes = response.domainTimes;
-                updateUI();
-                showNotification('Data refreshed from background tracking', 'success');
-            }
-        });
+    function renderTrackingButton() {
+        elements.pauseTracking.innerHTML = state.isTrackingPaused ?
+            '<i class="fas fa-play"></i> Resume Tracking' :
+            '<i class="fas fa-pause"></i> Pause Tracking';
     }
 
-    function toggleTracking() {
-        state.isTrackingPaused = !state.isTrackingPaused;
-        elements.pauseTracking.innerHTML = state.isTrackingPaused ? 
-            '<i class="fas fa-play"></i> Resume Tracking' : 
-            '<i class="fas fa-pause"></i> Pause Tracking';
-        saveState();
-        showNotification(state.isTrackingPaused ? 'Tracking paused' : 'Tracking resumed', 'info');
+    async function refreshData(notify = true) {
+        try {
+            const result = await chrome.runtime.sendMessage({action:'getData'});
+            if (!result?.success) throw new Error('Tracking unavailable');
+            const saved = await chrome.storage.local.get(['streak','nightSessions','weekendTracking']);
+            state.domainTimes = result.domainTimes;
+            state.isTrackingPaused = !result.isTracking;
+            state.streak = saved.streak || 0;
+            state.nightSessions = saved.nightSessions || 0;
+            state.weekendTracking = !!saved.weekendTracking;
+            renderTrackingButton();
+            checkAchievements();
+            updateUI();
+            if (notify === true || notify instanceof Event) showNotification('Data refreshed','success');
+        } catch { if (notify) showNotification('Could not refresh tracking','error'); }
+    }
+
+    async function toggleTracking() {
+        try {
+            const result = await chrome.runtime.sendMessage({action:'toggleTracking',tracking:state.isTrackingPaused});
+            if (!result?.success) throw new Error('Tracking unavailable');
+            state.isTrackingPaused = !result.isTracking;
+            state.domainTimes = result.domainTimes;
+            renderTrackingButton();
+            updateUI();
+            showNotification(state.isTrackingPaused ? 'Tracking paused' : 'Tracking resumed','info');
+        } catch { showNotification('Could not change tracking state','error'); }
     }
 
     function showModal(modalId) {

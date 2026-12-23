@@ -1,0 +1,3 @@
+# Privacy policy
+
+Time Tracker Pro reads active tab hostnames to calculate browsing duration. It stores cumulative hostname totals, productivity labels, timestamps, goals, achievements and preferences locally in Chrome extension storage. It does not send tracking data to a server. Incognito tabs are excluded. The popup loads icon CSS from a third-party CDN, which may receive ordinary network metadata such as IP address. No account authentication service is implemented. Use Reset in the extension to clear tracked totals and achievements, or remove the extension to remove its local storage. For questions, open an issue in this repository.

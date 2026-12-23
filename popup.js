@@ -649,8 +649,8 @@ document.addEventListener('DOMContentLoaded', function() {
             loginBtn.dataset.action = 'login';
             
             // Disable export button
-            elements.exportData.disabled = true;
-            elements.exportData.title = 'Please login to export data';
+            elements.exportData.disabled = false;
+            elements.exportData.title = 'Export local data';
         }
     }
 
@@ -680,6 +680,9 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Export data
         elements.exportData.addEventListener('click', handleExport);
+        document.getElementById('exportJSON')?.addEventListener('click',()=>exportLocal('json'));
+        document.getElementById('exportCSV')?.addEventListener('click',()=>exportLocal('csv'));
+        document.getElementById('exportReport')?.addEventListener('click',handleExport);
         
         // Add goal button
         document.getElementById('addGoal')?.addEventListener('click', () => {
@@ -919,13 +922,39 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function handleExport() {
-        if (!state.user) {
-            showNotification('Please login to export data', 'warning');
-            showModal('loginModal');
-            return;
-        }
-        
         showModal('exportModal');
+    }
+
+    function downloadLocal(filename, content, type) {
+        const url = URL.createObjectURL(new Blob([content], {type}));
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = filename;
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportLocal(format) {
+        try {
+            const result = await chrome.runtime.sendMessage({action:'getData'});
+            if (!result?.success) throw new Error('Tracking unavailable');
+            const date = new Date().toISOString().slice(0,10);
+            if (format === 'json') {
+                const data = {exportedAt:new Date().toISOString(),domainTimes:result.domainTimes,goals:state.goals,achievements:state.achievements,focusSessions:state.focusSessions};
+                downloadLocal('time-tracker-'+date+'.json',JSON.stringify(data,null,2),'application/json');
+            } else {
+                // Prefix formula-like cells to avoid spreadsheet formula injection.
+                const cell = value => {
+                    let s = String(value ?? '');
+                    if (/^[=+@\-\t\r]/.test(s)) s = "'" + s;
+                    return '"' + s.replaceAll('"','""') + '"';
+                };
+                const rows = [['domain','total_seconds','sessions','productivity'],...Object.entries(result.domainTimes).map(([domain,entry])=>[domain,entry.total,entry.sessions,getProductivityLabel(entry.productivity)])];
+                downloadLocal('time-tracker-'+date+'.csv',rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+            }
+            hideModal('exportModal');
+            showNotification('Export created','success');
+        } catch { showNotification('Could not export data','error'); }
     }
 
     async function resetData() {

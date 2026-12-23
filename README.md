@@ -19,9 +19,11 @@ A Manifest V3 Chrome extension for tracking active website time, viewing product
 - Pause, reset and refresh communicate with the background worker.
 
 ## Privacy and limitations
-Browsing totals, preferences, goals and achievements are stored in chrome.storage.local. No browsing history is uploaded by the tracker. Popup icon styles currently use a third-party CDN. Account/login controls are a prototype, not a working authentication service. The focus timer currently runs only while the popup remains open. Historical daily/weekly charts and configurable classifications are not implemented. Dashboard totals are cumulative, not a daily report.
+Browsing totals, preferences, goals and achievements are stored in chrome.storage.local. No browsing history is uploaded by the tracker. Popup icon styles currently use a third-party CDN. No account is needed. Local JSON and CSV exports are available; PDF reports, sharing and account authentication are not implemented. The focus timer currently runs only while the popup remains open. Historical daily/weekly charts and configurable classifications are not implemented. Dashboard totals are cumulative, not a daily report.
 
 See [PRIVACY.md](PRIVACY.md).
+
+Custom clock icons are included in 16, 48 and 128 pixel sizes.
 
 ## Development
 Run `node --test tests/tracking.test.mjs` with Node.js 20+. CI also checks JavaScript syntax. For manual testing, load the extension, switch tabs/windows, pause/resume, wait for idle, reopen the popup and reset data. Do not reset if you want to keep existing totals.

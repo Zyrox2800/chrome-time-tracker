@@ -1,5 +1,7 @@
 # Time Tracker Pro
 
+[![Extension checks](https://github.com/Zyrox2800/chrome-time-tracker/actions/workflows/checks.yml/badge.svg)](https://github.com/Zyrox2800/chrome-time-tracker/actions/workflows/checks.yml)
+
 A Manifest V3 Chrome extension for tracking active website time, viewing productivity categories, managing goals and exploring focus-session features.
 
 ## Install

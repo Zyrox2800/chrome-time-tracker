@@ -14,3 +14,8 @@ jobs:
       - run: node --input-type=module --check < background.js
       - run: node --check popup.js
       - run: node -e "JSON.parse(require('fs').readFileSync('manifest.json'))"
+      - run: python3 scripts/package_extension.py --output dist/time-tracker-pro.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: time-tracker-pro
+          path: dist/time-tracker-pro.zip
